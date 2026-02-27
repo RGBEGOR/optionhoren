@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Hören – Teil 1–4</title>
+  <style id="app-style">
+    :root{
+      --page-w: 900px;
+      --text:#000;
+      --muted:#333;
+      --line:#000;
+      --soft:#e9e9e9;
+      --pad: 22px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      color:var(--text);
+      background:#fff;
+      font-family: Calibri, Arial, Helvetica, sans-serif;
+      line-height:1.35;
+    }
+    .toolbar{
+      position:sticky; top:0; z-index:10;
+      background:#fff;
+      border-bottom:1px solid var(--soft);
+    }
+    .toolbar-inner{
+      max-width:var(--page-w);
+      margin:0 auto;
+      padding:10px 14px;
+      display:flex; gap:12px; align-items:center; justify-content:space-between;
+    }
+    .toolbar .title{
+      font-size:16px; font-weight:700;
+      letter-spacing:.2px;
+    }
+    .actions{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+    button{
+      appearance:none; border:1px solid #000; background:#fff; color:#000;
+      border-radius:10px; padding:8px 10px; font-weight:700;
+      cursor:pointer;
+    }
+    button:hover{background:#f6f6f6}
+    button:active{transform:translateY(1px)}
+    .hint{
+      max-width:var(--page-w);
+      margin:0 auto;
+      padding:0 14px 10px 14px;
+      font-size:12px; color:var(--muted);
+    }
+    main{
+      max-width:var(--page-w);
+      margin:0 auto;
+      padding:14px;
+    }
+    .sheet{
+      padding: var(--pad);
+      border:1px solid var(--soft);
+      border-radius:14px;
+      margin:0 0 16px 0;
+      background:#fff;
+    }
+    .h2{
+      font-size:28px; margin:0 0 10px 0; font-weight:800;
+    }
+    .intro{
+      margin:0 0 10px 0;
+      font-style:italic;
+      color:#111;
+    }
+    .p{margin:0 0 8px 0}
+    .q-list{margin:10px 0 0 18px; padding:0}
+    .q-list>li{margin:12px 0}
+    .q{font-weight:700; margin:0 0 8px 0}
+    .choices{display:grid; gap:6px}
+    label.choice{
+      display:flex; gap:10px; align-items:flex-start;
+      cursor:pointer;
+      user-select:none;
+    }
+    label.choice input{position:absolute; opacity:0; pointer-events:none}
+    .letter{
+      width:22px; height:22px;
+      border:1px solid #000;
+      display:inline-flex; align-items:center; justify-content:center;
+      font-weight:800;
+      flex:0 0 auto;
+    }
+    label.choice.selected .letter{
+      background:#000; color:#fff;
+    }
+    label.choice .txt{flex:1}
+    /* Teil 2 table */
+    table{border-collapse:collapse; width:100%}
+    .answer-table{
+      margin:12px 0 12px 0;
+      table-layout:fixed;
+      font-size:14px;
+    }
+    .answer-table th,.answer-table td{
+      border:1px solid #000;
+      padding:8px 8px;
+      text-align:center;
+      vertical-align:middle;
+    }
+    .answer-table th:first-child,.answer-table td:first-child{
+      text-align:left;
+      width:95px;
+      font-weight:700;
+    }
+    .answer-table .num{font-weight:800}
+    .ans-input{
+      width:34px; height:30px;
+      border:1px solid #000;
+      border-radius:6px;
+      text-align:center;
+      font-weight:800;
+      font-size:14px;
+      background:#fff;
+      color:#000;
+      text-transform:lowercase;
+    }
+    .ans-input:disabled{opacity:1; background:#f5f5f5}
+    /* Teil 2 pictures */
+    .pic-grid{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:14px 16px;
+      margin-top:10px;
+    }
+    .pic-item{
+      border:1px solid var(--soft);
+      border-radius:12px;
+      padding:10px;
+    }
+    .pic-item img{
+      width:100%;
+      height:auto;
+      display:block;
+    }
+    .pic-footer{
+      display:flex; gap:10px; align-items:center;
+      margin-top:8px;
+    }
+    .line{
+      flex:1;
+      border-bottom:1px solid #000;
+      height:0;
+    }
+
+    /* Teil 3 image choices */
+    .img-choices{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:14px 16px;
+      margin-top:10px;
+    }
+    label.pic-choice{
+      border:1px solid var(--soft);
+      border-radius:12px;
+      padding:10px;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      cursor:pointer;
+      user-select:none;
+      min-height:140px;
+    }
+    label.pic-choice input{position:absolute; opacity:0; pointer-events:none}
+    label.pic-choice.selected{border-color:#000}
+    label.pic-choice img{width:100%; height:96px; object-fit:contain; display:block}
+    .pic-letter-row{display:flex; gap:10px; align-items:center}
+    label.pic-choice.selected .letter{background:#000; color:#fff}
+
+    /* Teil 4 yes/no */
+    .example-tag{
+      display:inline-block;
+      font-weight:800;
+      margin:8px 0 6px 0;
+    }
+    .yn-table{
+      margin-top:6px;
+      font-size:14px;
+    }
+    .yn-table th,.yn-table td{border:1px solid #000; padding:8px}
+    .yn-table th:nth-child(1),.yn-table td:nth-child(1){width:48px; text-align:center; font-weight:800}
+    .yn-table th:nth-child(3),.yn-table th:nth-child(4),
+    .yn-table td:nth-child(3),.yn-table td:nth-child(4){width:80px; text-align:center}
+    label.yn-choice{
+      display:inline-flex; align-items:center; justify-content:center;
+      width:26px; height:26px;
+      border:1px solid #000;
+      cursor:pointer;
+      user-select:none;
+    }
+    label.yn-choice input{position:absolute; opacity:0; pointer-events:none}
+    label.yn-choice.selected{background:#000; color:#fff}
+    .print-note{margin-top:10px; font-size:12px; color:var(--muted)}
+    /* Print */
+    @media print{
+      .no-print{display:none !important}
+      body{background:#fff}
+      main{padding:0}
+      .sheet{
+        border:0;
+        border-radius:0;
+        margin:0;
+        page-break-after:always;
+      }
+      .sheet:last-child{page-break-after:auto}
+    }
+  </style>
+</head>
+
+<body>
+  <div class="toolbar no-print">
+    <div class="toolbar-inner">
+      <div class="title">Hören – Teil 1–4 (рабочий лист)</div>
+      <div class="actions">
+        <button id="btnWord" type="button">Скачать Word</button>
+        <button id="btnPrint" type="button">Печать / PDF</button>
+      </div>
+    </div>
+    <div class="hint">
+      Для экспорта в Word картинки будут встроены автоматически. Если вы открыли файл напрямую (file://) и картинки не встраиваются, запустите страницу через локальный сервер (например, VS Code Live Server).
+    </div>
+  </div>
+
+  <main>
+    <div id="doc">
+      <!-- Teil 1 -->
+      <section class="sheet" id="teil1">
+        <div class="h2">Hören Teil 1</div>
+        <p class="intro">Du hörst fünf kurze Texte. Du hörst jeden Text zweimal.<br>Wähle für die Aufgaben 1 bis 5 die richtige Lösung <span class="letter">a</span>, <span class="letter">b</span> oder <span class="letter">c</span>.</p>
+
+        <ol class="q-list">
+          <li>
+            <div class="q">Was kann man heute im Zoo machen?</div>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="t1q1" value="a"><span class="letter">a</span><span class="txt">Bei einem Quiz etwas gewinnen.</span></label>
+              <label class="choice"><input type="radio" name="t1q1" value="b"><span class="letter">b</span><span class="txt">Für drei Euro ein Poster kaufen.</span></label>
+              <label class="choice"><input type="radio" name="t1q1" value="c"><span class="letter">c</span><span class="txt">Alle großen Zoo-Vögel frei fliegen sehen.</span></label>
+            </div>
+          </li>
+
+          <li>
+            <div class="q">Was möchte der Junge?</div>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="t1q2" value="a"><span class="letter">a</span><span class="txt">In zwei Stunden ein Fußballspiel sehen.</span></label>
+              <label class="choice"><input type="radio" name="t1q2" value="b"><span class="letter">b</span><span class="txt">Länger bei seinem Freund bleiben.</span></label>
+              <label class="choice"><input type="radio" name="t1q2" value="c"><span class="letter">c</span><span class="txt">Pizza für seine Freunde bestellen.</span></label>
+            </div>
+          </li>
+
+          <li>
+            <div class="q">Wie viele Personen sind verletzt?</div>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="t1q3" value="a"><span class="letter">a</span><span class="txt">Eine Person.</span></label>
+              <label class="choice"><input type="radio" name="t1q3" value="b"><span class="letter">b</span><span class="txt">Zwei Personen.</span></label>
+              <label class="choice"><input type="radio" name="t1q3" value="c"><span class="letter">c</span><span class="txt">Vier Personen.</span></label>
+            </div>
+          </li>
+
+          <li>
+            <div class="q">Was für Kosmetik-Produkte sind nur heute im Angebot?</div>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="t1q4" value="a"><span class="letter">a</span><span class="txt">Alle Produkte.</span></label>
+              <label class="choice"><input type="radio" name="t1q4" value="b"><span class="letter">b</span><span class="txt">Produkte für Kinder.</span></label>
+              <label class="choice"><input type="radio" name="t1q4" value="c"><span class="letter">c</span><span class="txt">Verschiedene Cremes für Männer und Frauen.</span></label>
+            </div>
+          </li>
+
+          <li>
+            <div class="q">In welcher Halle gibt es eine Verspätung?</div>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="t1q5" value="a"><span class="letter">a</span><span class="txt">In Halle 1.</span></label>
+              <label class="choice"><input type="radio" name="t1q5" value="b"><span class="letter">b</span><span class="txt">In Halle 2.</span></label>
+              <label class="choice"><input type="radio" name="t1q5" value="c"><span class="letter">c</span><span class="txt">In Halle 3.</span></label>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <!-- Teil 2 -->
+      <section class="sheet" id="teil2">
+        <div class="h2">Hören Teil 2</div>
+        <p class="intro">Du hörst ein Gespräch. Du hörst den Text einmal.</p>
+        <p class="p"><b>Warum waren Elli, Johann und ihre Freunde letzte Woche nicht im Schulkonzert?</b></p>
+        <p class="p">Wähle für die Aufgaben 6 bis 10 ein passendes Bild aus <b>a</b> bis <b>i</b>.</p>
+        <p class="p">Wähle jeden Buchstaben nur einmal. Sieh dir jetzt die Bilder an.</p>
+
+        <table class="answer-table">
+          <tr>
+            <th>Person</th>
+            <th><span class="num">0</span> Elli</th>
+            <th><span class="num">6</span> Liam</th>
+            <th><span class="num">7</span> Carlos</th>
+            <th><span class="num">8</span> Konrad</th>
+            <th><span class="num">9</span> Alena</th>
+            <th><span class="num">10</span> Ahmet</th>
+          </tr>
+          <tr>
+            <th>Lösung</th>
+            <td><input class="ans-input" value="h" disabled></td>
+            <td><input class="ans-input" maxlength="1" placeholder=""></td>
+            <td><input class="ans-input" maxlength="1" placeholder=""></td>
+            <td><input class="ans-input" maxlength="1" placeholder=""></td>
+            <td><input class="ans-input" maxlength="1" placeholder=""></td>
+            <td><input class="ans-input" maxlength="1" placeholder=""></td>
+          </tr>
+        </table>
+
+        <div class="pic-grid">
+          <div class="pic-item">
+            <img src="img/teil2_a.png" alt="Bild a">
+            <div class="pic-footer"><span class="letter">a</span><span class="line"></span></div>
+          </div>
+          <div class="pic-item">
+            <img src="img/teil2_b.png" alt="Bild b">
+            <div class="pic-footer"><span class="letter">b</span><span class="line"></span></div>
+          </div>
+          <div class="pic-item">
+            <img src="img/teil2_c.png" alt="Bild c">
+            <div class="pic-footer"><span class="letter">c</span><span class="line"></span></div>
+          </div>
+          <div class="pic-item">
+            <img src="img/teil2_d.png" alt="Bild d">
+            <div class="pic-footer"><span class="letter">d</span><span class="line"></span></div>
+          </div>
+          <div class="pic-item">
+            <img src="img/teil2_e.png" alt="Bild e">
+            <div class="pic-footer"><span class="letter">e</span><span class="line"></span></div>
+          </div>
+          <div class="pic-item">
+            <img src="img/teil2_f.png" alt="Bild f">
+            <div class="pic-footer"><span class="letter">f</span><span class="line"></span></div>
+          </div>
+          <div class="pic-item">
+            <img src="img/teil2_g.png" alt="Bild g">
+            <div class="pic-footer"><span class="letter">g</span><span class="line"></span></div>
+          </div>
+          <div class="pic-item">
+            <img src="img/teil2_h.png" alt="Bild h">
+            <div class="pic-footer"><span class="letter">h</span><span class="line"></span></div>
+          </div>
+          <div class="pic-item">
+            <img src="img/teil2_i.png" alt="Bild i">
+            <div class="pic-footer"><span class="letter">i</span><span class="line"></span></div>
+          </div>
+        </div>
+
+        <div class="print-note">Подсказка: в таблице (6–10) впишите буквы a–i.</div>
+      </section>
+
+      <!-- Teil 3 -->
+      <section class="sheet" id="teil3">
+        <div class="h2">Hören Teil 3</div>
+        <p class="intro">Du hörst fünf kurze Gespräche. Du hörst jeden Text einmal.<br>Wähle für die Aufgaben 11 bis 15 die richtige Lösung <span class="letter">a</span>, <span class="letter">b</span> oder <span class="letter">c</span>.</p>
+
+        <ol class="q-list" start="11">
+          <li>
+            <div class="q">Was hat der Junge noch nicht gepackt?</div>
+            <div class="img-choices">
+              <label class="pic-choice"><input type="radio" name="t3q11" value="a"><img src="img/teil3_11a.png" alt="11a"><div class="pic-letter-row"><span class="letter">a</span><span class="line"></span></div></label>
+              <label class="pic-choice"><input type="radio" name="t3q11" value="b"><img src="img/teil3_11b.png" alt="11b"><div class="pic-letter-row"><span class="letter">b</span><span class="line"></span></div></label>
+              <label class="pic-choice"><input type="radio" name="t3q11" value="c"><img src="img/teil3_11c.png" alt="11c"><div class="pic-letter-row"><span class="letter">c</span><span class="line"></span></div></label>
+            </div>
+          </li>
+
+          <li>
+            <div class="q">Was bekommt Miriam zum Geburtstag?</div>
+            <div class="img-choices">
+              <label class="pic-choice"><input type="radio" name="t3q12" value="a"><img src="img/teil3_12a.png" alt="12a"><div class="pic-letter-row"><span class="letter">a</span><span class="line"></span></div></label>
+              <label class="pic-choice"><input type="radio" name="t3q12" value="b"><img src="img/teil3_12b.png" alt="12b"><div class="pic-letter-row"><span class="letter">b</span><span class="line"></span></div></label>
+              <label class="pic-choice"><input type="radio" name="t3q12" value="c"><img src="img/teil3_12c.png" alt="12c"><div class="pic-letter-row"><span class="letter">c</span><span class="line"></span></div></label>
+            </div>
+          </li>
+
+          <li>
+            <div class="q">Was macht der Mann?</div>
+            <div class="img-choices">
+              <label class="pic-choice"><input type="radio" name="t3q13" value="a"><img src="img/teil3_13a.png" alt="13a"><div class="pic-letter-row"><span class="letter">a</span><span class="line"></span></div></label>
+              <label class="pic-choice"><input type="radio" name="t3q13" value="b"><img src="img/teil3_13b.png" alt="13b"><div class="pic-letter-row"><span class="letter">b</span><span class="line"></span></div></label>
+              <label class="pic-choice"><input type="radio" name="t3q13" value="c"><img src="img/teil3_13c.png" alt="13c"><div class="pic-letter-row"><span class="letter">c</span><span class="line"></span></div></label>
+            </div>
+          </li>
+
+          <li>
+            <div class="q">Was leiht der Junge dem Mädchen?</div>
+            <div class="img-choices">
+              <label class="pic-choice"><input type="radio" name="t3q14" value="a"><img src="img/teil3_14a.png" alt="14a"><div class="pic-letter-row"><span class="letter">a</span><span class="line"></span></div></label>
+              <label class="pic-choice"><input type="radio" name="t3q14" value="b"><img src="img/teil3_14b.png" alt="14b"><div class="pic-letter-row"><span class="letter">b</span><span class="line"></span></div></label>
+              <label class="pic-choice"><input type="radio" name="t3q14" value="c"><img src="img/teil3_14c.png" alt="14c"><div class="pic-letter-row"><span class="letter">c</span><span class="line"></span></div></label>
+            </div>
+          </li>
+
+          <li>
+            <div class="q">Wie fährt der Junge morgen zur Schule?</div>
+            <div class="img-choices">
+              <label class="pic-choice"><input type="radio" name="t3q15" value="a"><img src="img/teil3_15a.png" alt="15a"><div class="pic-letter-row"><span class="letter">a</span><span class="line"></span></div></label>
+              <label class="pic-choice"><input type="radio" name="t3q15" value="b"><img src="img/teil3_15b.png" alt="15b"><div class="pic-letter-row"><span class="letter">b</span><span class="line"></span></div></label>
+              <label class="pic-choice"><input type="radio" name="t3q15" value="c"><img src="img/teil3_15c.png" alt="15c"><div class="pic-letter-row"><span class="letter">c</span><span class="line"></span></div></label>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <!-- Teil 4 -->
+      <section class="sheet" id="teil4">
+        <div class="h2">Hören Teil 4</div>
+        <p class="intro">Du hörst ein Interview. Du hörst den Text zweimal.</p>
+        <p class="p">Wähle für die Aufgaben 16 bis 20 <b>Ja</b> oder <b>Nein</b>. Lies jetzt die Aufgaben.</p>
+
+        <div class="example-tag">Beispiel</div>
+        <table class="yn-table">
+          <tr>
+            <th></th>
+            <th></th>
+            <th>Ja</th>
+            <th>Nein</th>
+          </tr>
+
+          <tr>
+            <td>0</td>
+            <td>Heute geht es im Interview um Pferde.</td>
+            <td><label class="yn-choice"><input type="radio" name="t4q0" value="ja"><span> </span></label></td>
+            <td><label class="yn-choice"><input type="radio" name="t4q0" value="nein" checked><span> </span></label></td>
+          </tr>
+
+          <tr>
+            <td>16</td>
+            <td>Thomas trainiert Pferde.</td>
+            <td><label class="yn-choice"><input type="radio" name="t4q16" value="ja"><span> </span></label></td>
+            <td><label class="yn-choice"><input type="radio" name="t4q16" value="nein"><span> </span></label></td>
+          </tr>
+
+          <tr>
+            <td>17</td>
+            <td>Pferde lernen von Pferdeflüsterern die Sprache der Menschen.</td>
+            <td><label class="yn-choice"><input type="radio" name="t4q17" value="ja"><span> </span></label></td>
+            <td><label class="yn-choice"><input type="radio" name="t4q17" value="nein"><span> </span></label></td>
+          </tr>
+
+          <tr>
+            <td>18</td>
+            <td>Die Ohren sind am wichtigsten, wenn man ein Pferd verstehen möchte.</td>
+            <td><label class="yn-choice"><input type="radio" name="t4q18" value="ja"><span> </span></label></td>
+            <td><label class="yn-choice"><input type="radio" name="t4q18" value="nein"><span> </span></label></td>
+          </tr>
+
+          <tr>
+            <td>19</td>
+            <td>Thomas kann schon seit seinem 3. Lebensjahr allein reiten.</td>
+            <td><label class="yn-choice"><input type="radio" name="t4q19" value="ja"><span> </span></label></td>
+            <td><label class="yn-choice"><input type="radio" name="t4q19" value="nein"><span> </span></label></td>
+          </tr>
+
+          <tr>
+            <td>20</td>
+            <td>Thomas bekommt nicht so gute Noten in der Schule.</td>
+            <td><label class="yn-choice"><input type="radio" name="t4q20" value="ja"><span> </span></label></td>
+            <td><label class="yn-choice"><input type="radio" name="t4q20" value="nein"><span> </span></label></td>
+          </tr>
+        </table>
+      </section>
+    </div>
+  </main>
+
+<script>
+(function(){
+  function updateSelected(){
+    document.querySelectorAll('label.choice').forEach(l=>{
+      const i=l.querySelector('input[type=radio]');
+      l.classList.toggle('selected', !!i && i.checked);
+    });
+    document.querySelectorAll('label.pic-choice').forEach(l=>{
+      const i=l.querySelector('input[type=radio]');
+      l.classList.toggle('selected', !!i && i.checked);
+    });
+    document.querySelectorAll('label.yn-choice').forEach(l=>{
+      const i=l.querySelector('input[type=radio]');
+      l.classList.toggle('selected', !!i && i.checked);
+    });
+  }
+  document.addEventListener('change', (e)=>{
+    if(e.target && e.target.matches('input[type=radio]')) updateSelected();
+    if(e.target && e.target.matches('.ans-input')){
+      e.target.value = (e.target.value || '').toLowerCase().replace(/[^a-i]/g,'').slice(0,1);
+    }
+  });
+  document.addEventListener('input', (e)=>{
+    if(e.target && e.target.matches('.ans-input')){
+      e.target.value = (e.target.value || '').toLowerCase().replace(/[^a-i]/g,'').slice(0,1);
+    }
+  });
+  updateSelected();
+
+  document.getElementById('btnPrint').addEventListener('click', ()=>window.print());
+
+  async function blobToDataURL(blob){
+    return await new Promise((resolve, reject)=>{
+      const r = new FileReader();
+      r.onload = ()=>resolve(String(r.result));
+      r.onerror = ()=>reject(r.error);
+      r.readAsDataURL(blob);
+    });
+  }
+  async function tryInlineImage(url){
+    try{
+      const abs = new URL(url, window.location.href).toString();
+      const res = await fetch(abs, {cache:'no-store'});
+      if(!res.ok) throw new Error('HTTP '+res.status);
+      const b = await res.blob();
+      return await blobToDataURL(b);
+    }catch(err){
+      return null;
+    }
+  }
+
+  function replaceTextInputs(root){
+    root.querySelectorAll('input.ans-input').forEach(inp=>{
+      const span = root.ownerDocument.createElement('span');
+      const v = (inp.value || '').trim();
+      span.textContent = v ? v : ' ';
+      span.style.display = 'inline-block';
+      span.style.minWidth = '24px';
+      span.style.textAlign = 'center';
+      span.style.borderBottom = '1px solid #000';
+      span.style.padding = '0 6px 2px 6px';
+      inp.replaceWith(span);
+    });
+  }
+
+  function replaceRadiosWithBoxes(root){
+    // Multiple choice + picture choice
+    root.querySelectorAll('label.choice, label.pic-choice').forEach(label=>{
+      const inp = label.querySelector('input[type=radio]');
+      if(!inp) return;
+      const mark = root.ownerDocument.createElement('span');
+      mark.textContent = inp.checked ? '☒' : '☐';
+      mark.style.display = 'inline-block';
+      mark.style.width = '22px';
+      mark.style.marginRight = '8px';
+      mark.style.fontWeight = '700';
+      inp.remove();
+      label.insertBefore(mark, label.firstChild);
+      label.style.cursor = 'default';
+    });
+
+    // Ja/Nein cells
+    root.querySelectorAll('label.yn-choice').forEach(label=>{
+      const inp = label.querySelector('input[type=radio]');
+      const mark = root.ownerDocument.createElement('span');
+      mark.textContent = inp && inp.checked ? '☒' : '☐';
+      mark.style.fontWeight = '700';
+      mark.style.display = 'inline-block';
+      label.innerHTML = '';
+      label.appendChild(mark);
+      label.style.cursor = 'default';
+      label.style.width = 'auto';
+      label.style.height = 'auto';
+      label.style.border = '0';
+      label.style.background = 'transparent';
+      label.style.color = '#000';
+    });
+  }
+
+  async function exportToWord(){
+    const src = document.getElementById('doc');
+    const clone = src.cloneNode(true);
+
+    // Remove interactive highlighting
+    clone.querySelectorAll('.selected').forEach(el=>el.classList.remove('selected'));
+
+    // Convert inputs to Word-friendly marks
+    replaceTextInputs(clone);
+    replaceRadiosWithBoxes(clone);
+
+    // Inline images (best effort)
+    const imgs = Array.from(clone.querySelectorAll('img'));
+    let failed = 0;
+    for(const im of imgs){
+      const durl = await tryInlineImage(im.getAttribute('src'));
+      if(durl) im.setAttribute('src', durl);
+      else failed++;
+      im.style.maxWidth = '100%';
+      im.style.height = 'auto';
+    }
+
+    const css = document.getElementById('app-style').textContent + `
+      body{background:#fff;color:#000;font-family:Calibri,Arial,sans-serif;}
+      .sheet{border:0;border-radius:0;margin:0 0 18px 0;}
+      .toolbar,.hint{display:none !important;}
+      .no-print{display:none !important;}
+    `;
+
+    const warn = failed ? `
+      <p style="font-size:12px;color:#333;margin:0 0 10px 0;">
+        Примечание: не удалось встроить некоторые изображения (${failed}). Если вы открыли страницу через file://, запустите её через локальный сервер и экспорт повторите.
+      </p>` : '';
+
+    const html = `
+<html xmlns:o="urn:schemas-microsoft-com:office:office"
+      xmlns:w="urn:schemas-microsoft-com:office:word"
+      xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+  <meta charset="utf-8">
+  <title>Hören – Teil 1–4</title>
+  <style>${css}</style>
+</head>
+<body>
+  ${warn}
+  ${clone.innerHTML}
+</body>
+</html>`;
+
+    const blob = new Blob([html], {type: 'application/msword;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'Hoeren_Teil_1-4.doc';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 3000);
+  }
+
+  document.getElementById('btnWord').addEventListener('click', exportToWord);
+})();
+</script>
+</body>
+</html>
